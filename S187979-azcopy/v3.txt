@@ -1,0 +1,14 @@
+# Delete ONLY this specific file (if older than 3 days)
+
+$testLogFile = "C:\Axios\AzCopyCleanup\TestLogs\testlogs1.logs.txt"
+$daysOld = 3
+$cutoff = (Get-Date).AddDays(-$daysOld)
+
+if (Test-Path $testLogFile) {
+
+    $file = Get-Item $testLogFile
+
+    if ($file.LastWriteTime -lt $cutoff) {
+        Remove-Item $testLogFile -Force -ErrorAction SilentlyContinue
+    }
+}

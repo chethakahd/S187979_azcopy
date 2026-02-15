@@ -1,0 +1,11 @@
+# Delete ONLY .logs.txt files in TestLogs
+
+$testLogPath = "C:\Axios\AzCopyCleanup\TestLogs"
+$daysOld = 3
+$cutoff = (Get-Date).AddDays(-$daysOld)
+
+if (Test-Path $testLogPath) {
+    Get-ChildItem $testLogPath -Filter "*.logs.txt" -File |
+    Where-Object { $_.LastWriteTime -lt $cutoff } |
+    Remove-Item -Force -ErrorAction SilentlyContinue
+}

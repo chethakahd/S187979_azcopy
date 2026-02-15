@@ -1,0 +1,125 @@
+1. Define AzCopy directories
+
+$logPath  = "F:\AzCopyLogs"
+$planPath = "F:\AzCopyPlans"
+
+
+Two variables are defined:
+
+$logPath → location where AzCopy log files are stored
+
+$planPath → location where AzCopy job plan files are stored
+
+These paths reflect the new global AzCopy configuration on the server
+
+
+2.Define file retention period
+
+$daysOld  = 7
+
+Sets the retention period to 7 days
+
+Any file older than this value is eligible for deletion
+
+This value can be adjusted if needed (e.g., 14 or 30 days)
+
+3.Calculate cutoff date
+
+$cutoff = (Get-Date).AddDays(-$daysOld)
+
+Gets the current date and time
+
+Subtracts 7 days
+
+Stores the result in $cutoff
+
+Example:
+
+If today is Jan 12, cutoff becomes Jan 5
+
+Files modified before this date will be deleted
+
+4.Loop through both directories
+
+foreach ($path in @($logPath, $planPath)) {
+
+Creates a loop to process both folders
+
+Ensures the same cleanup logic is applied to:
+
+F:\AzCopyLogs
+
+F:\AzCopyPlans
+
+Avoids duplicate code
+
+
+5.Verify folder exists
+
+if (Test-Path $path) {
+
+Checks whether the directory actually exists
+
+Prevents script errors if a folder is missing
+
+If the folder does not exist, the script safely skips it
+
+6.List all files recursively
+
+Get-ChildItem $path -Recurse -File |
+
+Retrieves all files only (-File)
+
+Searches subfolders as well (-Recurse)
+
+Excludes directories from deletion
+
+Ensures safe, controlled cleanup
+
+7.Filter files older than retention period
+
+Where-Object { $_.LastWriteTime -lt $cutoff } |
+
+Compares each file’s last modified time
+
+Keeps only files that:
+
+Were last modified before the cutoff date
+
+These are considered stale / safe to delete
+
+
+8.Delete old files
+
+Remove-Item -Force -ErrorAction SilentlyContinue
+
+Deletes the filtered files
+
+-Force:
+
+Removes read-only files
+
+Avoids permission prompts
+
+-ErrorAction SilentlyContinue:
+
+Suppresses non-critical errors (e.g., file locked)
+
+Ensures scheduled task does not fail or stop
+
+9.End of loop
+
+}
+
+Completes the cleanup process for both directories
+
+Script exits quietly with no user interaction
+
+
+
+
+
+
+
+
+
